@@ -145,13 +145,13 @@ export const projects: Project[] = [
 ];
 
 export const hobbies: { name: string; text: string; photo?: string }[] = [
-  { name: 'Sailing', text: 'Happiest with a tiller in one hand and no signal on my phone.', photo: '/photos/sailing.jpg' },
-  { name: 'Astronomy', text: 'Looking up whenever the London sky is clear, which is not often.' },
+  { name: 'Sailing', text: 'I learned to sail on Laser dinghies and still go out when I can.', photo: '/photos/sailing.jpg' },
+  { name: 'Astronomy', text: 'I like stargazing, and seeing the northern lights was a highlight.' },
   { name: 'Etymology', text: 'I enjoy finding out where everyday words come from.' },
   { name: 'Football', text: 'FC Barcelona supporter, through the highs and the lows. Visca el Barça!' },
   { name: 'FIFA', text: 'Huge fan of the FIFA games. FIFA 14 is still the best one ever made, and I will die on that hill.' },
   { name: 'Sushi', text: 'Always on the lookout for a good spot.' },
-  { name: 'R&B', text: 'The soundtrack to most of my code and all of my train rides.' },
+  { name: 'R&B', text: 'What I listen to most.' },
 ];
 
 // Countries visited. `iso` is the ISO 3166-1 numeric code used to colour the map.

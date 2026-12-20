@@ -1,0 +1,225 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Sudoku, solved by a SAT solver">
+  <p class="muted small"><a href="/projects/">← Projects</a></p>
+  <h1>Watch a SAT solver crack a Sudoku</h1>
+  <p class="muted intro">The puzzle is turned into a logic formula with 729 true/false variables (one for each "cell r,c holds digit d") and about 12,000 rules. Then the DPLL algorithm from my <a href="https://github.com/aditya-kukreja/SAT-Solver">SAT solver</a>, ported to JavaScript, searches for an assignment that makes every rule true.</p>
+
+  <div class="layout">
+    <div>
+      <div class="grid" id="grid" aria-label="Sudoku grid"></div>
+      <div class="legend muted small">
+        <span><i class="sw given"></i>Given</span>
+        <span><i class="sw unit"></i>Forced by unit propagation</span>
+        <span><i class="sw guess"></i>A guess (decision)</span>
+      </div>
+    </div>
+    <div class="panel">
+      <label class="small muted" for="preset">Puzzle</label>
+      <select id="preset">
+        <option value="530070000600195000098000060800060003400803001700020006060000280000419005000080079">Classic (easy)</option>
+        <option value="000260701680070090190004500820100040004602900050003028009300074040050036703018000">Medium</option>
+        <option value="800000000003600000070090200050007000000045700000100030001000068008500010090000400">"World's hardest" (Inkala)</option>
+        <option value="custom">Paste your own…</option>
+      </select>
+      <textarea id="custom" rows="3" placeholder="81 digits, row by row. Use 0 or . for blanks." hidden></textarea>
+
+      <label class="small muted" for="speed">Speed</label>
+      <input type="range" id="speed" min="1" max="100" value="60" />
+
+      <div class="btns">
+        <button id="solve" class="btn primary" type="button">Solve</button>
+        <button id="skip" class="btn" type="button">Skip to end</button>
+        <button id="reset" class="btn" type="button">Reset</button>
+      </div>
+
+      <dl class="stats">
+        <div><dt>Variables</dt><dd id="s-vars">729</dd></div>
+        <div><dt>Clauses</dt><dd id="s-clauses">–</dd></div>
+        <div><dt>Decisions</dt><dd id="s-dec">0</dd></div>
+        <div><dt>Propagations</dt><dd id="s-prop">0</dd></div>
+        <div><dt>Backtracks</dt><dd id="s-back">0</dd></div>
+        <div><dt>Status</dt><dd id="s-status">Ready</dd></div>
+      </dl>
+      <p class="muted small" id="log"></p>
+    </div>
+  </div>
+</Base>
+
+<script is:inline>
+{
+  // ---------- CNF encoding ----------
+  const V = (r, c, d) => r * 81 + c * 9 + d + 1; // d in 0..8, variables 1..729
+  function encode(puzzle) {
+    const cl = [];
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+      cl.push([...Array(9)].map((_, d) => V(r, c, d)));                       // each cell has a digit
+      for (let a = 0; a < 9; a++) for (let b = a + 1; b < 9; b++) cl.push([-V(r, c, a), -V(r, c, b)]); // only one
+    }
+    const groups = [];
+    for (let i = 0; i < 9; i++) {
+      groups.push([...Array(9)].map((_, j) => [i, j]));                          // rows
+      groups.push([...Array(9)].map((_, j) => [j, i]));                          // columns
+      const br = 3 * Math.floor(i / 3), bc = 3 * (i % 3);
+      groups.push([...Array(9)].map((_, j) => [br + Math.floor(j / 3), bc + (j % 3)])); // boxes
+    }
+    for (const g of groups) for (let d = 0; d < 9; d++) {
+      cl.push(g.map(([r, c]) => V(r, c, d)));                                   // digit appears
+      for (let a = 0; a < 9; a++) for (let b = a + 1; b < 9; b++) cl.push([-V(g[a][0], g[a][1], d), -V(g[b][0], g[b][1], d)]);
+    }
+    const givens = [];
+    for (let i = 0; i < 81; i++) { const d = puzzle[i]; if (d) givens.push(V(Math.floor(i / 9), i % 9, d - 1)); }
+    return { cl, givens };
+  }
+
+  // ---------- DPLL with a trail, recording every step ----------
+  function dpll(clauses, givens) {
+    const n = 729, val = new Int8Array(n + 1), trail = [], events = [];
+    const occ = [...Array(2 * n + 2)].map(() => []);
+    clauses.forEach((c, i) => c.forEach((l) => occ[l > 0 ? l : n - l].push(i)));
+    const valueOf = (l) => (val[Math.abs(l)] === 0 ? 0 : (l > 0) === (val[Math.abs(l)] === 1) ? 1 : -1);
+    const assign = (l, why) => { val[Math.abs(l)] = l > 0 ? 1 : -1; trail.push(l); events.push({ t: 'set', l, why }); };
+    let stats = { dec: 0, prop: 0, back: 0 };
+
+    function propagate() {
+      // Unit resolution: repeat until no clause is left with exactly one unassigned literal.
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const c of clauses) {
+          let free = 0, last = 0, sat = false;
+          for (const l of c) { const v = valueOf(l); if (v === 1) { sat = true; break; } if (v === 0) { free++; last = l; } }
+          if (sat) continue;
+          if (free === 0) return false;           // conflict
+          if (free === 1) { assign(last, 'unit'); stats.prop++; changed = true; }
+        }
+      }
+      return true;
+    }
+
+    function pick() {
+      // Like the original solver: branch on the literal that appears in the most unresolved clauses.
+      const score = new Map();
+      for (const c of clauses) {
+        if (c.some((l) => valueOf(l) === 1)) continue;
+        for (const l of c) if (valueOf(l) === 0) score.set(l, (score.get(l) || 0) + 1);
+      }
+      let best = 0, bs = -1;
+      for (const [l, s] of score) if (l > 0 && s > bs) { best = l; bs = s; }
+      if (!best) for (const [l, s] of score) if (s > bs) { best = l; bs = s; }
+      return best;
+    }
+
+    function undo(to) { while (trail.length > to) { const l = trail.pop(); val[Math.abs(l)] = 0; events.push({ t: 'unset', l }); } }
+
+    function solve(depth) {
+      if (!propagate()) return false;
+      const l = pick();
+      if (!l) return true;
+      for (const lit of [l, -l]) {
+        const mark = trail.length;
+        stats.dec++;
+        assign(lit, 'guess');
+        if (solve(depth + 1)) return true;
+        undo(mark); stats.back++; events.push({ t: 'back' });
+      }
+      return false;
+    }
+
+    for (const g of givens) assign(g, 'given');
+    const ok = solve(0);
+    return { ok, events, stats, val };
+  }
+
+  // ---------- UI ----------
+  const grid = document.getElementById('grid');
+  const cells = [];
+  for (let i = 0; i < 81; i++) {
+    const d = document.createElement('div');
+    d.className = 'cell';
+    if (i % 9 === 2 || i % 9 === 5) d.classList.add('br');
+    if (Math.floor(i / 9) === 2 || Math.floor(i / 9) === 5) d.classList.add('bb');
+    grid.appendChild(d); cells.push(d);
+  }
+  const $ = (id) => document.getElementById(id);
+  const parse = (s) => { const t = s.replace(/[^0-9.]/g, '').replace(/\./g, '0'); return t.length === 81 ? [...t].map(Number) : null; };
+  let puzzle = parse($('preset').value), timer = null;
+
+  const show = (p) => { cells.forEach((c, i) => { c.textContent = p[i] || ''; c.className = c.className.replace(/ ?(given|unit|guess)/g, ''); if (p[i]) c.classList.add('given'); }); };
+  const resetStats = () => { ['s-dec', 's-prop', 's-back'].forEach((k) => ($(k).textContent = '0')); $('s-status').textContent = 'Ready'; $('log').textContent = ''; };
+  const stop = () => { clearTimeout(timer); timer = null; };
+  show(puzzle); resetStats();
+
+  $('preset').addEventListener('change', (e) => {
+    stop();
+    const custom = e.target.value === 'custom';
+    $('custom').hidden = !custom;
+    if (!custom) { puzzle = parse(e.target.value); show(puzzle); resetStats(); }
+  });
+  $('custom').addEventListener('input', (e) => { const p = parse(e.target.value); if (p) { stop(); puzzle = p; show(p); resetStats(); } });
+  $('reset').addEventListener('click', () => { stop(); show(puzzle); resetStats(); });
+
+  let run = null, idx = 0, counts = null;
+  function apply(ev) {
+    if (ev.t === 'back') { counts.back++; return; }
+    const v = Math.abs(ev.l) - 1, cell = Math.floor(v / 9), digit = (v % 9) + 1;
+    if (ev.t === 'set' && ev.l > 0) {
+      const c = cells[cell];
+      if (ev.why !== 'given') { c.textContent = digit; c.classList.remove('unit', 'guess'); c.classList.add(ev.why); }
+      if (ev.why === 'guess') counts.dec++;
+    }
+    if (ev.t === 'set' && ev.why === 'unit') counts.prop++;
+    if (ev.t === 'set' && ev.l < 0 && ev.why === 'guess') counts.dec++;
+    if (ev.t === 'unset' && ev.l > 0) { const c = cells[cell]; if (!c.classList.contains('given')) { c.textContent = ''; c.classList.remove('unit', 'guess'); } }
+  }
+  const paint = () => { $('s-dec').textContent = counts.dec; $('s-prop').textContent = counts.prop.toLocaleString(); $('s-back').textContent = counts.back; };
+  function step() {
+    const speed = +$('speed').value;
+    const batch = Math.max(1, Math.round((speed / 100) ** 3 * 400));
+    for (let k = 0; k < batch && idx < run.events.length; k++) apply(run.events[idx++]);
+    paint();
+    if (idx < run.events.length) timer = setTimeout(step, Math.max(4, 120 - speed));
+    else finish();
+  }
+  function finish() {
+    stop();
+    $('s-status').textContent = run.ok ? 'Solved (SAT)' : 'No solution (UNSAT)';
+    $('log').textContent = `${run.events.length.toLocaleString()} steps, computed in ${run.ms.toFixed(0)} ms. The animation just replays them slowly.`;
+  }
+  $('solve').addEventListener('click', () => {
+    stop(); show(puzzle);
+    const { cl, givens } = encode(puzzle);
+    $('s-clauses').textContent = (cl.length + givens.length).toLocaleString();
+    const t0 = performance.now();
+    run = dpll(cl, givens); run.ms = performance.now() - t0;
+    idx = 0; counts = { dec: 0, prop: 0, back: 0 };
+    $('s-status').textContent = 'Solving…';
+    step();
+  });
+  $('skip').addEventListener('click', () => { if (!run) return; stop(); while (idx < run.events.length) apply(run.events[idx++]); paint(); finish(); });
+}
+</script>
+<style>
+  .intro { max-width: 70ch; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 32px; margin-top: 28px; align-items: start; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+  .grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); max-width: 520px; aspect-ratio: 1; border: 2px solid var(--muted); border-radius: 6px; overflow: hidden; }
+  .grid :global(.cell) { display: grid; place-items: center; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); font-family: var(--head); font-size: clamp(1rem, 4vw, 1.6rem); color: var(--ink); transition: background .2s; }
+  .grid :global(.cell.br) { border-right: 2px solid var(--muted); }
+  .grid :global(.cell.bb) { border-bottom: 2px solid var(--muted); }
+  .grid :global(.cell.given) { color: var(--ink); background: var(--surface); font-weight: 600; }
+  .grid :global(.cell.unit) { color: #a9c4b4; }
+  .grid :global(.cell.guess) { color: #121314; background: #d6d3cc; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
+  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--line); }
+  .sw.given { background: var(--surface); } .sw.unit { background: #a9c4b4; } .sw.guess { background: #d6d3cc; }
+  .panel { display: flex; flex-direction: column; gap: 8px; }
+  select, textarea { font: inherit; font-size: 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  input[type=range] { accent-color: #d6d3cc; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .btn { background: none; cursor: pointer; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin: 14px 0 0; }
+  .stats div { border-top: 1px solid var(--line); padding-top: 6px; }
+  dt { font-size: .8rem; color: var(--muted); } dd { margin: 0; font-family: var(--head); font-size: 1.15rem; }
+</style>

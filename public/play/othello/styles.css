@@ -1,0 +1,48 @@
+/* Restyled to match the site. Game logic in script.js is unchanged from the original repo. */
+*, *::after, *::before { box-sizing: border-box; }
+:root {
+  --cell-size: min(10.5vw, 9vh, 58px);
+  --mark-size: calc(var(--cell-size) * .78);
+  color-scheme: dark;
+}
+body {
+  margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 16px; background: #121314; color: #e4e3df; font: 15px/1.5 Inter, system-ui, sans-serif;
+}
+.bar { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.scoreboard { display: flex; gap: 18px; font-family: 'Space Grotesk', sans-serif; font-size: 1rem; color: #8d8e91; }
+.scoreblack::before, .scorewhite::before { content: ''; display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; }
+.scoreblack::before { background: #050505; border: 1px solid #55565a; }
+.scorewhite::before { background: #e4e3df; }
+.hint { margin: 0; color: #8d8e91; font-size: .85rem; }
+#RB, .winning-message button {
+  cursor: pointer; font: 500 .95rem Inter, sans-serif; min-height: 40px; padding: 0 18px; border-radius: 99px;
+  background: #d6d3cc; color: #121314; border: 1px solid #d6d3cc;
+}
+#RB:hover, .winning-message button:hover { background: #fff; }
+.board {
+  display: grid; grid-template-columns: repeat(8, var(--cell-size)); gap: 2px; padding: 8px;
+  background: #0c0c0d; border: 1px solid #26272a; border-radius: 12px;
+}
+.cell {
+  width: var(--cell-size); height: var(--cell-size); background: #1d2621; border-radius: 4px;
+  display: flex; justify-content: center; align-items: center; position: relative; cursor: not-allowed; transition: .3s;
+}
+.cell.wcircle, .cell.bcircle { cursor: not-allowed; }
+.board.bcircle .cell:not(.wcircle):not(.bcircle):hover::before,
+.board.wcircle .cell:not(.wcircle):not(.bcircle):hover::before { opacity: .25; }
+.cell.wcircle::before, .board.wcircle .cell:not(.wcircle):not(.bcircle):hover::before {
+  content: ' '; position: absolute; width: var(--mark-size); height: var(--mark-size); border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #cfccc4 70%); box-shadow: 0 2px 4px rgba(0,0,0,.5);
+}
+.cell.bcircle::before, .board.bcircle .cell:not(.wcircle):not(.bcircle):hover::before {
+  content: ' '; position: absolute; width: var(--mark-size); height: var(--mark-size); border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #3a3b3e, #050505 70%); box-shadow: 0 2px 4px rgba(0,0,0,.6);
+}
+.cell:not(.legalmove) { pointer-events: none; }
+.cell.legalmove { cursor: pointer; background: #2a362f; }
+.winning-message {
+  display: none; position: fixed; inset: 0; background: rgba(12, 12, 13, .88); justify-content: center; align-items: center;
+  color: #e4e3df; font: 600 clamp(1.6rem, 6vw, 2.6rem) 'Space Grotesk', sans-serif; flex-direction: column; gap: 18px; text-align: center; padding: 20px;
+}
+.winning-message.show { display: flex; }

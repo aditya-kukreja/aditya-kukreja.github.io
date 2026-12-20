@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+<Base title="Blog" narrow>
+  <h1>Writing</h1>
+  <p class="muted">Notes on code, markets, robots and travel. <a href="/rss.xml">Subscribe via RSS</a>.</p>
+  <PostList posts={posts} />
+</Base>

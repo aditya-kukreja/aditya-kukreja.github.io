@@ -1,0 +1,21 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { posts: CollectionEntry<'blog'>[] }
+const { posts } = Astro.props;
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+<ul class="posts">
+  {posts.map((p) => (
+    <li>
+      <a href={`/blog/${p.id}/`}>{p.data.title}</a>
+      <time class="muted small" datetime={p.data.date.toISOString()}>{fmt(p.data.date)}</time>
+    </li>
+  ))}
+</ul>
+<style>
+  .posts { list-style: none; padding: 0; margin: 0; }
+  li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  li a { color: var(--ink); font-weight: 500; text-decoration: none; }
+  li a:hover { text-decoration: underline; }
+  time { white-space: nowrap; }
+</style>

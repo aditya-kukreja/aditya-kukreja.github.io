@@ -1,0 +1,33 @@
+---
+// A map-like illustration: contour lines, a dotted flight path and a few pins.
+---
+<svg class="art" viewBox="0 0 480 400" role="img" aria-label="Illustrated map with contour lines and a flight path between pins">
+  <g fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="1.2">
+    <path d="M60 300c40-60 120-80 170-50s90 70 160 30" />
+    <path d="M40 320c50-80 150-110 210-70s100 80 190 30" />
+    <path d="M30 345c60-100 180-140 250-90s110 90 200 30" />
+    <path d="M90 280c30-40 90-55 130-35s70 50 120 25" />
+    <path d="M300 110c30-30 80-30 100 0s0 70-40 70-90-40-60-70z" />
+    <path d="M280 105c40-50 110-50 135 0s0 100-55 100-120-55-80-100z" />
+    <path d="M262 100c50-70 140-70 170 0s0 130-70 130-150-70-100-130z" />
+    <path d="M80 90c20-25 60-25 75 0s0 50-35 50-60-25-40-50z" />
+    <path d="M62 86c30-40 85-40 105 0s-5 75-50 75-85-40-55-75z" />
+  </g>
+  <path d="M110 120 C 180 40, 300 40, 350 140 S 300 300, 160 300" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round" />
+  <g transform="translate(330 88) rotate(38)">
+    <path d="M0-14 3-4 14 2v4L3 3 2 11l4 3v3l-6-2-6 2v-3l4-3-1-8-11 3V2l11-6z" fill="currentColor" />
+  </g>
+  <g font-family="Space Grotesk, sans-serif" font-size="13" fill="currentColor">
+    <circle cx="110" cy="120" r="6" fill="currentColor" /><text x="122" y="116">London</text>
+    <circle cx="350" cy="140" r="6" fill="currentColor" /><text x="362" y="145">next stop?</text>
+    <circle cx="160" cy="300" r="6" fill="currentColor" /><text x="172" y="318">Chennai</text>
+  </g>
+  <g transform="translate(400 300)" stroke="currentColor" stroke-opacity=".45" fill="none">
+    <circle r="26" /><path d="M0-34V34M-34 0H34" stroke-opacity=".25" />
+    <path d="M0-22 5 0 0 22-5 0z" fill="currentColor" fill-opacity=".5" stroke="none" />
+    <text y="-40" text-anchor="middle" font-size="12" fill="currentColor" stroke="none" font-family="Space Grotesk, sans-serif">N</text>
+  </g>
+</svg>
+<style>
+  .art { width: 100%; height: auto; color: var(--muted); }
+</style>

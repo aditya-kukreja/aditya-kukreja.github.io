@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { now } from '../data/profile';
+---
+<Base title="Now" narrow>
+  <h1>What I'm doing now</h1>
+  <p class="muted">Updated {now.updated}. Inspired by <a href="https://nownownow.com/about">nownownow.com</a>.</p>
+  <ul class="list">{now.items.map((i) => <li>{i}</li>)}</ul>
+  {now.reading.length > 0 && (<><h2>Reading</h2><ul class="list">{now.reading.map((r) => <li>{r}</li>)}</ul></>)}
+</Base>
+<style>.list li { margin: .5em 0; }</style>

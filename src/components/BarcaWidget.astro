@@ -1,0 +1,56 @@
+---
+// FC Barcelona's latest result and next match, loaded in the visitor's browser
+// from ESPN's public scoreboard feed (unofficial, no key needed).
+---
+<section class="barca card" id="barca">
+  <p class="muted small label">FC Barcelona</p>
+  <div class="rows">
+    <div class="row"><span class="muted small k">Last result</span><span class="v" data-last>Loading…</span></div>
+    <div class="row"><span class="muted small k">Next match</span><span class="v" data-next>Loading…</span></div>
+  </div>
+  <p class="muted small foot"><a href="https://www.fcbarcelona.com/en/football/first-team/schedule">Full fixture list</a></p>
+</section>
+<script is:inline>
+{
+  const box = document.getElementById('barca');
+  const set = (sel, text) => { box.querySelector(sel).textContent = text; };
+  const base = 'https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/83/schedule';
+  const score = (c) => (c.score && typeof c.score === 'object' ? c.score.displayValue : c.score) ?? '';
+  const when = (d) => new Date(d).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+  const load = (url) => fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((j) => j.events || []);
+  Promise.allSettled([load(base), load(base + '?fixture=true')]).then(([past, future]) => {
+    const events = [...(past.value || []), ...(future.value || [])];
+    if (!events.length) throw new Error('no data');
+    const parsed = events.map((e) => {
+      const comp = e.competitions?.[0] || {};
+      const cs = comp.competitors || [];
+      const home = cs.find((c) => c.homeAway === 'home') || cs[0] || {};
+      const away = cs.find((c) => c.homeAway === 'away') || cs[1] || {};
+      return {
+        date: e.date,
+        done: comp.status?.type?.completed ?? e.status?.type?.completed,
+        home: home.team?.shortDisplayName || home.team?.displayName || '?',
+        away: away.team?.shortDisplayName || away.team?.displayName || '?',
+        hs: score(home), as: score(away),
+        league: e.league?.abbreviation || comp.type?.abbreviation || '',
+      };
+    }).sort((a, b) => new Date(a.date) - new Date(b.date));
+    const last = parsed.filter((p) => p.done).pop();
+    const next = parsed.find((p) => !p.done && new Date(p.date) > Date.now() - 3 * 3600e3);
+    set('[data-last]', last ? `${last.home} ${last.hs}–${last.as} ${last.away}` : 'No recent result');
+    set('[data-next]', next ? `${next.home} vs ${next.away} · ${when(next.date)}` : 'No fixture announced yet');
+  }).catch(() => {
+    set('[data-last]', 'Couldn’t load the latest score');
+    set('[data-next]', 'See the full fixture list below');
+  });
+}
+</script>
+<style>
+  .barca { display: flex; flex-direction: column; gap: 6px; }
+  .label { margin: 0; }
+  .rows { display: grid; gap: 10px; margin-top: 4px; }
+  .row { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+  .v { font-family: var(--head); font-size: 1.05rem; }
+  .foot { margin: 6px 0 0; }
+</style>

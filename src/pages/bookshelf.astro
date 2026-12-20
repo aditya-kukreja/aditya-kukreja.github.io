@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import { reading, favourites } from '../data/books';
+const tones = ['#2b2c30', '#34332f', '#2a2f2d', '#30292b', '#2c2e35', '#363430'];
+const heights = [92, 84, 100, 88, 96, 80];
+const anyPlaceholder = [...reading, ...favourites].some((b) => b.placeholder);
+---
+<Base title="Bookshelf">
+  <h1>Bookshelf</h1>
+  <p class="muted">The books I keep recommending.</p>
+  {anyPlaceholder && <p class="muted small">Placeholder titles for now. Real books coming soon.</p>}
+
+  {reading.length > 0 && (
+    <>
+      <h2>Reading now</h2>
+      <div class="now">
+        {reading.map((b) => (
+          <div class="card"><h3>{b.title}</h3><p class="muted small">{b.author}</p>{b.note && <p class="small">{b.note}</p>}</div>
+        ))}
+      </div>
+    </>
+  )}
+
+  <h2>All-time favourites</h2>
+  <div class="shelf">
+    {favourites.map((b, i) => (
+      <div class="book" tabindex="0" style={`--tone:${tones[i % tones.length]};--h:${heights[i % heights.length]}%`}>
+        <span class="spine">{b.title}</span>
+        <div class="tip"><strong>{b.title}</strong><span class="muted small">{b.author}</span>{b.note && <span class="small">{b.note}</span>}</div>
+      </div>
+    ))}
+  </div>
+  <ul class="list">
+    {favourites.map((b) => <li><strong>{b.title}</strong> <span class="muted">· {b.author}</span>{b.note && <span class="muted small"> · {b.note}</span>}</li>)}
+  </ul>
+</Base>
+<style>
+  .now { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .now p { margin: .2em 0 0; }
+  .shelf { display: flex; align-items: flex-end; gap: 6px; height: 260px; padding: 0 16px; border-bottom: 10px solid #2a2b2e; overflow-x: auto; overflow-y: visible; }
+  .book { position: relative; flex: none; width: 64px; height: var(--h); background: var(--tone); border: 1px solid #3a3b3f; border-radius: 3px 3px 0 0; display: flex; align-items: center; justify-content: center; cursor: default; transition: transform .2s; }
+  .book:hover, .book:focus { transform: translateY(-10px); outline: none; }
+  .spine { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--head); font-size: .82rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 92%; }
+  .tip { display: none; }
+  .list { margin-top: 22px; padding-left: 1.1em; }
+  .list li { margin: .4em 0; }
+</style>

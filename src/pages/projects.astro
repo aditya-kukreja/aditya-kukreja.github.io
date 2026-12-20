@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { projects, profile } from '../data/profile';
+const sorted = [...projects].sort((a, b) => Number(b.year) - Number(a.year));
+---
+<Base title="Projects">
+  <h1>Things I've built</h1>
+  <p class="muted">From game AIs to robot navigation to trading research. Everything is open source on <a href={profile.links.github}>GitHub</a>.</p>
+  <section class="play" id="play">
+    <div>
+      <h2>Play Othello against my AI</h2>
+      <p class="muted">The opponent searches ahead with minimax and values corners and safe edges highly, so grab the corners before it does. You play black.</p>
+    </div>
+    <iframe src="/play/othello/" title="Othello game against a minimax AI" loading="lazy"></iframe>
+    <p class="muted small"><a href="/play/othello/">Open full screen</a> · <a href="https://github.com/aditya-kukreja/Othello">Source code</a></p>
+  </section>
+  <h2>More things to try</h2>
+  <div class="grid-2">
+    <a class="card" href="/play/sudoku/"><h3>Sudoku vs SAT solver</h3><p class="muted small">Pick a puzzle and watch my DPLL solver fill it in, guess and backtrack, step by step.</p></a>
+    <a class="card" href="/play/quantlab/"><h3>Quantlab backtest</h3><p class="muted small">Tune a momentum strategy and see its equity curve, Sharpe ratio and drawdown update live.</p></a>
+  </div>
+
+  <h2>All projects</h2>
+  <div class="grid-2">{sorted.map((p) => <ProjectCard p={p} />)}</div>
+</Base>
+<style>
+  .play { margin-top: 28px; }
+  .play h2 { margin-top: 0; }
+  .card p { margin: .3em 0 0; }
+  iframe { width: 100%; height: min(640px, 120vw); border: 1px solid var(--line); border-radius: var(--radius); background: #121314; display: block; }
+</style>

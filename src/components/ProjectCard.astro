@@ -1,0 +1,21 @@
+---
+import type { Project } from '../data/profile';
+interface Props { p: Project }
+const { p } = Astro.props;
+---
+<article class="card">
+  <div class="top"><h3>{p.name}</h3><span class="muted small">{p.year}</span></div>
+  <p class="muted small">{p.blurb}</p>
+  <ul class="tags">{p.tags.map((t) => <li class="tag">{t}</li>)}</ul>
+  <div class="actions">
+    <a href={p.repo}>Code →</a>
+    {p.demo && <a href={p.demo}>Try it →</a>}
+  </div>
+</article>
+<style>
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  p { margin: .4em 0 0; }
+  .actions a { text-decoration: none; color: var(--muted); }
+  .actions a:hover { color: var(--ink); }
+  .actions { display: flex; gap: 16px; margin-top: 14px; font-size: .9rem; font-weight: 500; }
+</style>

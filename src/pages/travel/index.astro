@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import WorldMap from '../../components/WorldMap.astro';
+import { visited, stories, slugify } from '../../data/profile';
+---
+<Base title="Travel">
+  <h1>Notes from the road</h1>
+  <p class="muted">A few places I've been lucky enough to visit. Click a country on the map, or below, for its photo story.</p>
+  <WorldMap />
+  <ul class="countries">
+    {visited.map((v) => {
+      const st = stories[v.name];
+      const cover = st?.photos[0];
+      return (
+        <li>
+          <a class="country" href={`/travel/${slugify(v.name)}/`}>
+            <span class="thumb">{cover ? <img src={cover.src} alt="" loading="lazy" /> : <span class="flag" aria-hidden="true">{v.flag}</span>}</span>
+            <span class="name">{v.name}</span>
+            <span class="muted small">{st?.photos.length ? `${st.photos.length} photo${st.photos.length > 1 ? 's' : ''}` : st ? 'Story' : 'Photos coming soon'}</span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</Base>
+<style>
+  .countries { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); }
+  .country { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 10px 10px 12px; transition: border-color .15s, transform .15s; }
+  .country:hover { border-color: var(--muted); transform: translateY(-2px); }
+  .thumb { aspect-ratio: 4 / 3; border-radius: 8px; background: var(--soft); display: grid; place-items: center; overflow: hidden; margin-bottom: 8px; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .flag { font-size: 2.2rem; filter: grayscale(.35); }
+  .name { font-weight: 500; }
+</style>

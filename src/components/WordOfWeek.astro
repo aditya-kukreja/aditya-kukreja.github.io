@@ -1,0 +1,30 @@
+---
+import { words } from '../data/words';
+// Week number since a fixed Monday, so every visitor sees the same word.
+const weekIndex = (d: Date) => Math.floor((d.getTime() - Date.UTC(2024, 0, 1)) / (7 * 86400000));
+const w = words[((weekIndex(new Date()) % words.length) + words.length) % words.length];
+---
+<section class="wow card" id="wow">
+  <p class="muted small label">Word of the week</p>
+  <h3 class="w" data-w>{w.word}</h3>
+  <p class="muted small from" data-f>{w.from}</p>
+  <p class="story" data-s>{w.story}</p>
+</section>
+<script is:inline define:vars={{ words }}>
+{
+  const i = Math.floor((Date.now() - Date.UTC(2024, 0, 1)) / (7 * 86400000));
+  const w = words[((i % words.length) + words.length) % words.length];
+  const box = document.getElementById('wow');
+  box.querySelector('[data-w]').textContent = w.word;
+  box.querySelector('[data-f]').textContent = w.from;
+  box.querySelector('[data-s]').textContent = w.story;
+}
+</script>
+<style>
+  .wow { margin-top: 16px; display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 1fr); column-gap: 28px; align-items: baseline; }
+  .label { grid-column: 1 / -1; margin: 0 0 4px; }
+  .w { font-size: 2rem; font-weight: 500; margin: 0; grid-row: 2; }
+  .from { grid-row: 3; margin: 2px 0 0; font-style: italic; }
+  .story { grid-column: 2; grid-row: 2 / span 2; margin: 0; }
+  @media (max-width: 640px) { .wow { grid-template-columns: 1fr; } .story { grid-column: 1; grid-row: auto; margin-top: 10px; } }
+</style>

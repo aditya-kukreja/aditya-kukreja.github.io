@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import { visited, stories, slugify } from '../../data/profile';
+
+export function getStaticPaths() {
+  return visited.map((v, i) => ({
+    params: { slug: slugify(v.name) },
+    props: { v, prev: visited[(i - 1 + visited.length) % visited.length], next: visited[(i + 1) % visited.length] },
+  }));
+}
+const { v, prev, next } = Astro.props;
+const st = stories[v.name];
+---
+<Base title={v.name} narrow>
+  <p class="muted small"><a href="/travel/">← All places</a></p>
+  <h1><span aria-hidden="true">{v.flag}</span> {v.name}</h1>
+  {st?.when && <p class="muted">{st.when}</p>}
+  {st?.story ? <p class="story">{st.story}</p> : !st?.photos.length && <p class="muted">The story and photos from {v.name} are coming soon.</p>}
+
+  {st?.photos.length ? (
+    <div class="strip" tabindex="0" aria-label={`Photos from ${v.name}`}>
+      {st.photos.map((ph) => (
+        <figure><img src={ph.src} alt={ph.alt} loading="lazy" /><figcaption class="muted small">{ph.alt}</figcaption></figure>
+      ))}
+    </div>
+  ) : (
+    <div class="empty">
+      {[1, 2, 3].map(() => <div class="ph"><span>Photo</span></div>)}
+    </div>
+  )}
+
+  <nav class="pn">
+    <a href={`/travel/${slugify(prev.name)}/`}>← {prev.name}</a>
+    <a href={`/travel/${slugify(next.name)}/`}>{next.name} →</a>
+  </nav>
+</Base>
+<style>
+  h1 { margin-bottom: .2em; }
+  .story { font-size: 1.1rem; max-width: 65ch; }
+  .strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 70%); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; margin-top: 24px; }
+  .strip figure { margin: 0; scroll-snap-align: start; }
+  .strip img { border-radius: 10px; width: 100%; height: min(70vh, 560px); object-fit: cover; }
+  .strip:has(figure:only-child) { grid-auto-columns: 100%; }
+  .empty { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+  .ph { aspect-ratio: 4 / 3; border: 1px dashed var(--line); border-radius: 10px; display: grid; place-items: center; color: var(--muted); font-size: .85rem; }
+  .pn { display: flex; justify-content: space-between; margin-top: 48px; border-top: 1px solid var(--line); padding-top: 18px; }
+</style>

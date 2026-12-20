@@ -1,0 +1,162 @@
+---
+// Hidden terminal. Open with the ` key (or ~), or the link in the footer.
+import { profile, projects, visited, hobbies, now, slugify } from '../data/profile';
+import { words } from '../data/words';
+const data = {
+  name: profile.name,
+  headline: profile.headline,
+  intro: profile.intro,
+  github: profile.links.github,
+  email: profile.email,
+  linkedin: profile.links.linkedin,
+  projects: projects.map((p) => ({ name: p.name, slug: slugify(p.name), blurb: p.blurb, repo: p.repo, demo: p.demo || '' })),
+  places: visited.map((v) => ({ name: v.name, slug: slugify(v.name) })),
+  hobbies: hobbies.map((h) => h.name),
+  now: now.items,
+  words,
+};
+---
+<div id="term" class="term" hidden role="dialog" aria-label="Terminal" aria-modal="true">
+  <div class="win">
+    <div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span>guest@aditya: ~</span><button class="x" data-close aria-label="Close terminal">esc</button></div>
+    <div class="out" id="term-out" aria-live="polite"></div>
+    <form class="line" id="term-form" autocomplete="off">
+      <label for="term-in" class="ps">guest@aditya:~$</label>
+      <input id="term-in" spellcheck="false" autocapitalize="off" />
+    </form>
+  </div>
+</div>
+<script is:inline define:vars={{ data }}>
+{
+  const term = document.getElementById('term');
+  const out = document.getElementById('term-out');
+  const input = document.getElementById('term-in');
+  const form = document.getElementById('term-form');
+  const history = []; let hi = 0;
+  const root = (document.documentElement.dataset.root || '/');
+  const preview = root !== '/';
+  const go = (path) => { let p = path.replace(/^\//, ''); if (preview) p = p.replace(/(^|\/)(#|$)/, '$1index.html$2'); window.location.href = root + p; };
+
+  const print = (text, cls) => {
+    const p = document.createElement('div');
+    if (cls) p.className = cls;
+    p.textContent = text;
+    out.appendChild(p); out.scrollTop = out.scrollHeight;
+  };
+
+  const week = Math.floor((Date.now() - Date.UTC(2024, 0, 1)) / (7 * 86400000));
+  const cmds = {
+    help: () => print([
+      'Available commands:',
+      '  whoami          who is this guy',
+      '  ls              list pages',
+      '  cd <page>       go to a page (projects, blog, travel, bookshelf, now)',
+      '  projects        list my projects',
+      '  open <project>  open a project on GitHub',
+      '  play <game>     othello | sudoku | quantlab',
+      '  travel [place]  places I\'ve been, or open one',
+      '  hobbies         what I do for fun',
+      '  now             what I\'m up to',
+      '  word            word of the week',
+      '  sky             look up',
+      '  redlight        toggle astronomer\'s red light mode',
+      '  barca           visca el barça',
+      '  contact         find me elsewhere',
+      '  clear, exit',
+    ].join('\n')),
+    whoami: () => print(`${data.name}\n${data.headline}\n\n${data.intro.join('\n\n')}`),
+    ls: () => print('home/  projects/  blog/  travel/  bookshelf/  now/  play/'),
+    cd: (a) => {
+      const page = (a[0] || '').replace(/\/$/, '');
+      const ok = { '': '', '~': '', home: '', projects: 'projects/', blog: 'blog/', travel: 'travel/', bookshelf: 'bookshelf/', now: 'now/', play: 'projects/' };
+      if (page in ok) { print(`cd ${page || '~'}`); go(ok[page]); } else print(`cd: no such page: ${page}`, 'err');
+    },
+    projects: () => print(data.projects.map((p) => `  ${p.slug.padEnd(38)} ${p.blurb.slice(0, 60)}…`).join('\n') + '\n\nTry: open quantlab'),
+    open: (a) => {
+      const q = (a.join(' ') || '').toLowerCase();
+      const p = data.projects.find((x) => x.slug.includes(q) || x.name.toLowerCase().includes(q));
+      if (!q || !p) return print('open: which one? Type "projects" to see the list.', 'err');
+      print(`Opening ${p.repo}`); window.open(p.repo, '_blank', 'noopener');
+    },
+    play: (a) => {
+      const g = (a[0] || '').toLowerCase();
+      if (g === 'othello') { print('Good luck. It likes corners.'); go('projects/#play'); }
+      else if (g === 'sudoku') { print('Booting the SAT solver…'); go('play/sudoku/'); }
+      else if (g === 'quantlab') { print('Loading the backtester…'); go('play/quantlab/'); }
+      else print('play: try othello, sudoku or quantlab', 'err');
+    },
+    travel: (a) => {
+      const q = a.join(' ').toLowerCase();
+      if (!q) return print(`${data.places.length} places:\n` + data.places.map((p) => '  ' + p.name).join('\n') + '\n\nTry: travel norway');
+      const p = data.places.find((x) => x.name.toLowerCase().startsWith(q));
+      if (p) { print(`Flying to ${p.name}…`); go(`travel/${p.slug}/`); } else print(`travel: not been to "${q}" yet. Maybe next year.`, 'err');
+    },
+    hobbies: () => print(data.hobbies.map((h) => '  • ' + h).join('\n')),
+    now: () => print(data.now.map((n) => '  • ' + n).join('\n')),
+    word: () => { const w = data.words[((week % data.words.length) + data.words.length) % data.words.length]; print(`${w.word}  (${w.from})\n${w.story}`); },
+    sky: () => { print('Scrolling to the sky…'); document.getElementById('sky')?.scrollIntoView({ behavior: 'smooth' }); },
+    redlight: () => { document.getElementById('redlight')?.click(); print('Toggled red light mode.'); },
+    barca: () => print('Més que un club. 🔵🔴'),
+    contact: () => print(`Email     ${data.email}\nGitHub    ${data.github}\nLinkedIn  ${data.linkedin}`),
+    sudo: () => print('Nice try. This incident will be reported.', 'err'),
+    rm: () => print('rm: permission denied. The website would like to keep existing.', 'err'),
+    clear: () => { out.textContent = ''; },
+    exit: () => close(),
+  };
+
+  const run = (line) => {
+    print(`guest@aditya:~$ ${line}`, 'echo');
+    const [cmd, ...args] = line.trim().split(/\s+/);
+    if (!cmd) return;
+    const f = cmds[cmd.toLowerCase()];
+    f ? f(args) : print(`${cmd}: command not found. Type "help".`, 'err');
+  };
+
+  let opener = null;
+  const open = () => {
+    if (!term.hidden) return;
+    opener = document.activeElement;
+    term.hidden = false;
+    if (!out.childElementCount) print(`Welcome. You found the terminal.\nType "help" to see what you can do.\n`);
+    setTimeout(() => input.focus(), 0);
+  };
+  const close = () => { term.hidden = true; opener?.focus?.(); };
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = input.value; input.value = '';
+    if (v.trim()) { history.push(v); hi = history.length; }
+    run(v);
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp' && hi > 0) { input.value = history[--hi]; e.preventDefault(); }
+    if (e.key === 'ArrowDown') { hi = Math.min(history.length, hi + 1); input.value = history[hi] || ''; e.preventDefault(); }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const m = Object.keys(cmds).filter((c) => c.startsWith(input.value));
+      if (m.length === 1) input.value = m[0] + ' ';
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    const typing = /input|textarea|select/i.test(document.activeElement?.tagName || '') && document.activeElement !== input;
+    if ((e.key === '`' || e.key === '~') && !typing) { e.preventDefault(); term.hidden ? open() : close(); }
+    else if (e.key === 'Escape' && !term.hidden) close();
+  });
+  term.addEventListener('click', (e) => { if (e.target === term || e.target.closest('[data-close]')) close(); else input.focus(); });
+  document.querySelectorAll('[data-open-term]').forEach((b) => b.addEventListener('click', open));
+}
+</script>
+<style>
+  .term { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .55); display: grid; place-items: center; padding: 16px; }
+  .term[hidden] { display: none; }
+  .win { width: min(760px, 100%); height: min(480px, 80vh); background: #0b0b0c; border: 1px solid #2c2d30; border-radius: 10px; display: flex; flex-direction: column; box-shadow: 0 30px 80px rgba(0,0,0,.6); font: 14px/1.5 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: #d6d3cc; }
+  .titlebar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-bottom: 1px solid #222326; color: #8d8e91; font-size: 12px; }
+  .dots { display: flex; gap: 6px; } .dots i { width: 11px; height: 11px; border-radius: 50%; background: #2c2d30; }
+  .x { background: none; border: 1px solid #2c2d30; color: #8d8e91; border-radius: 6px; font: inherit; padding: 2px 8px; cursor: pointer; }
+  .out { flex: 1; overflow-y: auto; padding: 12px 14px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .out :global(.echo) { color: #8d8e91; margin-top: 8px; }
+  .out :global(.err) { color: #c98b7d; }
+  .line { display: flex; gap: 8px; padding: 8px 14px 12px; align-items: center; }
+  .ps { color: #8d8e91; white-space: nowrap; }
+  .line input { flex: 1; background: none; border: 0; outline: 0; color: #ecebe6; font: inherit; font-size: 16px; caret-color: #ecebe6; }
+</style>

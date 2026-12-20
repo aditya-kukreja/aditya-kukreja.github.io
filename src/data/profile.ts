@@ -222,7 +222,7 @@ export const now = {
   items: [
     'Settling into life and work in London.',
     'Building Phase 2 of Quantlab, my side project: live order placement through Trading 212.',
-    'Writing the first posts for this blog.',
+    'Writing more posts for this blog.',
     'Deciding where to go next.',
   ],
   reading: [] as string[], // TODO: e.g. 'Thinking, Fast and Slow by Daniel Kahneman'

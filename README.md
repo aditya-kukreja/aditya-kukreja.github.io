@@ -37,3 +37,18 @@ For a custom domain, add it under Settings → Pages, then change `site` in `ast
 - **Travel photo stories:** `stories` in `src/data/profile.ts`, photos in `public/photos/<country>/`.
 - **Othello:** `public/play/othello/`, from [aditya-kukreja/Othello](https://github.com/aditya-kukreja/Othello) (GPL-3.0, licence in that folder).
 - **Sudoku and Quantlab demos:** `src/pages/play/`.
+
+## Writing a blog post
+
+Create a new file in `src/content/blog/`, for example `my-first-trip.md`, starting with:
+
+```md
+---
+title: 'My first trip'
+description: 'One line that shows up in previews.'
+date: 2027-01-15
+tags: ['travel']
+---
+```
+
+Write the post in Markdown below it. Set `draft: true` to hide it. Push to `main` and the site rebuilds.

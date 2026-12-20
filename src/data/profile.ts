@@ -9,7 +9,7 @@ export const profile = {
   headline: 'I work in quant research in London, and spend my free time travelling and sailing.',
   location: 'London, UK',
   intro: [
-    "Hi, I'm Aditya. I work on trading research at Squarepoint in London. I studied Electrical Engineering at IIT Madras, where I spent a lot of my time tinkering with robots.",
+    "Hi, I'm Aditya. I'm at Squarepoint in London, and before that I studied Electrical Engineering at IIT Madras, where I spent a lot of my time tinkering with robots.",
     "This is a small corner of the internet for the things I build, the things I write, and photos from places I've been lucky enough to visit.",
   ],
   photo: '/photos/me.jpg',
@@ -22,7 +22,7 @@ export const profile = {
 
 // Shown on the home page as a quick snapshot. Edit freely.
 export const quickFacts = [
-  { label: 'Currently', value: 'Working in London' },
+  { label: 'Favourite game', value: 'FIFA 14, obviously' },
   { label: 'Based in', value: 'London, by way of India' },
   { label: 'Currently into', value: 'Sailing and stargazing' },
   { label: 'Speaks', value: 'Sindhi, Hindi, English' },
@@ -62,7 +62,7 @@ export const experience = [
     period: '2021 – 2022',
     place: 'Chennai',
     points: [
-      'Helped run the programming club, workshops for the Shaastra tech fest, and a short stint at E-Cell.',
+      'Coordinated the programming club and the workshops at Shaastra, the college tech fest, and spent a few months at E-Cell.',
     ],
   },
 ];
@@ -102,7 +102,7 @@ export const projects: Project[] = [
   {
     name: 'Othello AI',
     blurb:
-      'A playable Othello game in the browser with a minimax opponent. Corners and safe edges are weighted to make the AI play like a strong human.',
+      'Othello in the browser against a minimax AI. It values corners and safe edges, and avoids moves that hand its opponent a corner.',
     tags: ['JavaScript', 'Game AI', 'Minimax'],
     repo: 'https://github.com/aditya-kukreja/Othello',
     demo: '/projects/#play',
@@ -112,7 +112,7 @@ export const projects: Project[] = [
   {
     name: 'SAT Solver',
     blurb:
-      'A DPLL solver for the NP-complete SAT problem with backtracking and pruning, used to solve Sudoku puzzles encoded as CNF.',
+      'A DPLL solver for the SAT problem, with unit propagation and backtracking. I used it to solve Sudoku puzzles written as logic formulas.',
     tags: ['Python', 'Algorithms', 'Logic'],
     repo: 'https://github.com/aditya-kukreja/SAT-Solver',
     demo: '/play/sudoku/',
@@ -192,12 +192,12 @@ export type Story = { when?: string; story?: string; photos: { src: string; alt:
 export const stories: Record<string, Story> = {
   Turkey: {
     when: 'July 2022',
-    story: 'My first trip abroad with the college rover team, for the Anatolian Rover Challenge in Istanbul. Lots of late nights fixing the rover, and a little time to see the city.',
+    story: 'Went to Istanbul with the college rover team for the first Anatolian Rover Challenge.',
     photos: [],
   },
   Netherlands: {
     when: 'Summer 2023',
-    story: 'A summer internship in Amsterdam, with weekends spent cycling and wandering along the canals.',
+    story: 'Spent the summer in Amsterdam for an internship.',
     photos: [],
   },
   Norway: {

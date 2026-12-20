@@ -1,18 +1,18 @@
 ---
 title: 'Hello, world'
-description: 'Why I made this site and what I plan to write about.'
+description: 'Why this site exists and what I plan to put here.'
 date: 2026-12-19
 tags: ['meta']
 ---
 
-This is the first post on my new site. It's a placeholder, so rewrite it in your own words!
+I've been meaning to set up a small home on the internet for a while, and this is it.
 
-Some ideas for what to write here:
+A few things you'll find here:
 
-- **Project write-ups.** How the Othello AI decides which corner to grab, or what I learned building a SAT solver.
-- **Quant notes.** What walk-forward testing taught me about overfitting.
-- **Travel stories.** The best and worst parts of each trip, with photos.
+- **Projects.** Old and new, from a Mars rover's navigation code to Quantlab, the backtesting toolkit I'm building on the side. Some of them you can play with right in the browser: try beating my [Othello AI](/projects/#play), or watch my SAT solver [crack a Sudoku](/play/sudoku/).
+- **Travel.** Photos and short notes from the places I've visited. The [map](/travel/) fills in as I go.
+- **Writing.** Notes on whatever I'm thinking about: markets, code, words and their origins, and probably football.
 
-## How to write a new post
+There are also a few things hidden around the site for the curious. Try pressing the <kbd>`</kbd> key.
 
-Create a new file in `src/content/blog/`, for example `my-first-trip.md`, start it with the same block of settings you see at the top of this file, and write in Markdown below it. Push to GitHub and the site rebuilds itself.
+Thanks for stopping by.

@@ -1,13 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
-import { reading, favourites } from '../data/books';
+import { reading, favourites, shelf, wantToRead } from '../data/books';
+const onShelf = [...favourites, ...shelf];
 const tones = ['#2b2c30', '#34332f', '#2a2f2d', '#30292b', '#2c2e35', '#363430'];
 const heights = [92, 84, 100, 88, 96, 80];
-const anyPlaceholder = [...reading, ...favourites].some((b) => b.placeholder);
+const anyPlaceholder = [...reading, ...onShelf, ...wantToRead].some((b) => b.placeholder);
 ---
 <Base title="Bookshelf">
   <h1>Bookshelf</h1>
-  <p class="muted">The books I keep recommending.</p>
+  <p class="muted">Books I like, and a few I want to get to.</p>
   {anyPlaceholder && <p class="muted small">Placeholder titles for now. Real books coming soon.</p>}
 
   {reading.length > 0 && (
@@ -21,18 +22,32 @@ const anyPlaceholder = [...reading, ...favourites].some((b) => b.placeholder);
     </>
   )}
 
-  <h2>All-time favourites</h2>
+  <h2>On the shelf</h2>
   <div class="shelf">
-    {favourites.map((b, i) => (
+    {onShelf.map((b, i) => (
       <div class="book" tabindex="0" style={`--tone:${tones[i % tones.length]};--h:${heights[i % heights.length]}%`}>
         <span class="spine">{b.title}</span>
         <div class="tip"><strong>{b.title}</strong><span class="muted small">{b.author}</span>{b.note && <span class="small">{b.note}</span>}</div>
       </div>
     ))}
   </div>
+  <h3 class="sub">All-time favourites</h3>
   <ul class="list">
     {favourites.map((b) => <li><strong>{b.title}</strong> <span class="muted">· {b.author}</span>{b.note && <span class="muted small"> · {b.note}</span>}</li>)}
   </ul>
+  <h3 class="sub">Also on the shelf</h3>
+  <ul class="list">
+    {shelf.map((b) => <li><strong>{b.title}</strong> <span class="muted">· {b.author}</span>{b.note && <span class="muted small"> · {b.note}</span>}</li>)}
+  </ul>
+
+  {wantToRead.length > 0 && (
+    <>
+      <h2>Want to read</h2>
+      <ul class="list">
+        {wantToRead.map((b) => <li><strong>{b.title}</strong> <span class="muted">· {b.author}</span></li>)}
+      </ul>
+    </>
+  )}
 </Base>
 <style>
   .now { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
@@ -42,6 +57,7 @@ const anyPlaceholder = [...reading, ...favourites].some((b) => b.placeholder);
   .book:hover, .book:focus { transform: translateY(-10px); outline: none; }
   .spine { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--head); font-size: .82rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 92%; }
   .tip { display: none; }
-  .list { margin-top: 22px; padding-left: 1.1em; }
+  .sub { margin: 26px 0 0; font-size: 1rem; }
+  .list { margin-top: 10px; padding-left: 1.1em; }
   .list li { margin: .4em 0; }
 </style>

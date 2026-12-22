@@ -18,7 +18,7 @@ const featured = projects.filter((p) => p.featured);
 <Base>
   <section slot="hero" class="hero wrap">
     <div class="copy">
-      {profile.photo && <img class="avatar" src={profile.photo} alt={profile.name} width="120" height="120" />}
+      {profile.photo && <img class="avatar" src={profile.photo} alt={profile.name} width="140" height="140" />}
       <h1>{profile.name}</h1>
       <p class="lead" data-type>{profile.headline}</p>
       {profile.intro.map((para) => <p>{para}</p>)}
@@ -94,7 +94,7 @@ const featured = projects.filter((p) => p.featured);
 <style>
   .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: center; padding-top: 30px; padding-bottom: 56px; }
   @media (max-width: 820px) { .hero { grid-template-columns: 1fr; padding-bottom: 40px; } .hero :global(.art) { max-width: 420px; } }
-  .avatar { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: 22px; border: 1px solid var(--line); filter: saturate(.85); }
+  .avatar { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; margin-bottom: 22px; border: 1px solid var(--line); filter: saturate(.85); }
   .hero h1 { font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1.02; }
   .lead.typing::after { content: '▍'; margin-left: 2px; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
